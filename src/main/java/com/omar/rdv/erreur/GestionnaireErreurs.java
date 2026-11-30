@@ -1,5 +1,6 @@
 package com.omar.rdv.erreur;
 
+import com.omar.rdv.activite.ActiviteIntrouvableException;
 import com.omar.rdv.activite.SlugDejaUtiliseException;
 import com.omar.rdv.prestataire.EmailDejaUtiliseException;
 import com.omar.rdv.prestataire.IdentifiantsInvalidesException;
@@ -49,6 +50,11 @@ public class GestionnaireErreurs {
     @ExceptionHandler(IdentifiantsInvalidesException.class)
     public ProblemDetail identifiantsInvalides(IdentifiantsInvalidesException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(ActiviteIntrouvableException.class)
+    public ProblemDetail activiteIntrouvable(ActiviteIntrouvableException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
 }
