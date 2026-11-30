@@ -22,7 +22,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable()).sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(regles -> regles
-                        .requestMatchers("/api/v1/prestataire/auth/**", "/api/v1/public/**", "/actuator/health", "/error").permitAll()
+                        .requestMatchers("/api/v1/prestataire/auth/**", "/api/v1/public/**", "/actuator/health", "/actuator/health/**", "/error").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(Customizer.withDefaults()));
         return http.build();

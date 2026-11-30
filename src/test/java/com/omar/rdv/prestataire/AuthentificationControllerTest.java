@@ -185,6 +185,12 @@ class AuthentificationControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void laisseLesSondesDeSanteAccessiblesSansJeton() throws Exception {
+        mockMvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk());
+        mockMvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk());
+    }
+
     // ================= Méthodes utilitaires =================
 
     private ResultActions inscrire(String json) throws Exception {
