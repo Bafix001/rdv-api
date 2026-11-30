@@ -151,9 +151,9 @@ class AuthentificationControllerTest {
         inscrire(json("awa@mail.com", "salon-awa")).andExpect(status().isCreated());
         String jeton = obtenirJeton("awa@mail.com", "secret1234");
 
-        // 404 et non 401 : le jeton est accepté, la route n'existe simplement pas encore (ticket #19)
+
         mockMvc.perform(get(URL_PROTEGEE).header("Authorization", "Bearer " + jeton))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isOk());
     }
 
     @Test
