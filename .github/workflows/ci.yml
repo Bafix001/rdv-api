@@ -6,10 +6,12 @@ on:
   push:
     branches: [main]
 
+# Par défaut, chaque job peut seulement lire le code
 permissions:
   contents: read
 
 jobs:
+  # ---------- Job 1 : compiler et lancer tous les tests ----------
   build:
     name: Build et tests
     runs-on: ubuntu-latest
@@ -27,3 +29,49 @@ jobs:
 
       - name: Build et tests
         run: ./mvnw -B verify
+
+  # ---------- Job 2 : construire et publier l'image Docker ----------
+  # Uniquement après une fusion sur main, et seulement si les tests sont verts
+  image:
+    name: Image Docker
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    # Ce job a besoin d'un droit de plus : publier sur GitHub Container Registry
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v5
+
+      - name: Préparer Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Se connecter à GitHub Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Calculer les tags de l'image
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=sha
+            type=raw,value=latest
+
+      - name: Construire et publier l'image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
